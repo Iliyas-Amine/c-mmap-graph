@@ -1,0 +1,11 @@
+# --- Build Artifacts ---
+build/
+
+# --- Developement Artifacts ---
+src/main.c
+test
+*.dmp
+
+# --- OS Garbage ---
+.DS_Store
+*.so
