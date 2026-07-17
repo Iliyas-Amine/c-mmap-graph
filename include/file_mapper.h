@@ -1,7 +1,8 @@
 #ifndef FILE_MAPPER_H
 #define FILE_MAPPER_H
-#define FILESIZE 1024 // 524288000
 
+#include "globals.h"
+#include "graph_core.h"
 #include <sys/stat.h>
 #include <errno.h>
 #include <fcntl.h>

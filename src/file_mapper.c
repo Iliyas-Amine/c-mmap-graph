@@ -57,6 +57,7 @@ int _open_file(const char *filename, int *fd){
 uintptr_t map_file(const char *filename){
   int fd;
   int out;
+  int build = 0;
 
   if (_file_exist(filename)){
     out = _open_file(filename, &fd);
@@ -69,10 +70,16 @@ uintptr_t map_file(const char *filename){
     if (out == -1){
       return UINTPTR_MAX;
     }
+    build = 1;
   }
   
   char *file = mmap(NULL, FILESIZE, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
   close(fd);
+
+  if (build){
+    map_header(file);
+    map_scheme(file);
+  }
 
   return (uintptr_t)file;
 }
