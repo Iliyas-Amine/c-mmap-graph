@@ -19,23 +19,26 @@ typedef struct {
 
 typedef struct {
   uint32_t bucket_id; // 4 bytes
+  uint32_t state; // 4 bytes; UINT32MAX-1 reserved for occupied, and UINT32MAX means last bucket 
   GraphEdge edges[4]; // 24 bytes
-  uint8_t reserved[4]; // 4 bytes
 }__attribute__((packed)) EdgeBucket;
 
 typedef struct {
   uint32_t slot_id; // 4 bytes
-  char data[252]; // 252 bytes
+  uint32_t state; // 4 bytes
+  char data[248]; // 248 bytes
 }__attribute__((packed)) SlotS;
 
 typedef struct {
   uint32_t slot_id; // 4 bytes
-  char data[508]; // 508 bytes
+  uint32_t state; // 4 bytes
+  char data[504]; // 504 bytes
 }__attribute__((packed)) SlotM;
 
 typedef struct {
   uint32_t slot_id; // 4 bytes
-  char data[1020]; // 1020 bytes
+  uint32_t state; // 4 bytes
+  char data[1016]; // 1016 bytes
 }__attribute__((packed)) SlotL;
 
 typedef struct {
@@ -71,5 +74,15 @@ void map_header(char *file);
 void map_scheme(char *file);
 void load_graph(char *file, uintptr_t *out_pointers);
 
+uint32_t bucket_alloc(GraphHeader *header, EdgeBucket *buckets);
+uint32_t bucket_dealloc(GraphHeader *header, EdgeBucket *buckets, uint32_t bucket_id);
+uint32_t slot_s_alloc(GraphHeader *header, SlotS *slots_s);
+uint32_t slot_s_dealloc(GraphHeader *header, SlotS *slots_s, uint32_t slot_id);
+uint32_t slot_m_alloc(GraphHeader *header, SlotM *slots_m);
+uint32_t slot_m_dealloc(GraphHeader *header, SlotM *slots_m, uint32_t slot_id);
+uint32_t slot_l_alloc(GraphHeader *header, SlotL *slots_l);
+uint32_t slot_l_dealloc(GraphHeader *header, SlotL *slots_l, uint32_t slot_id);
+uint32_t node_alloc(GraphHeader *header, GraphNode *nodes);
+uint32_t node_dealloc(char *file, uint32_t node_id);
 
 #endif
