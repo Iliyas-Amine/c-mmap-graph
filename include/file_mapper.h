@@ -12,5 +12,7 @@
 #include <unistd.h>
 
 uintptr_t map_file(const char *filename);
+int sync_file(char *file);
+int close_file(char *file);
 
 #endif

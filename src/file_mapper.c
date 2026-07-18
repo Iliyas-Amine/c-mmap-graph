@@ -83,3 +83,23 @@ uintptr_t map_file(const char *filename){
 
   return (uintptr_t)file;
 }
+
+int sync_file(char *file){
+  int code = msync(file, FILESIZE, MS_ASYNC);
+  if (code == -1){
+    perror("Error syncing the file");
+    return 1;
+  }
+  return 0;
+}
+
+int close_file(char *file){
+  int code = munmap(file, FILESIZE);
+  if (code == -1){
+    perror("Error closing the file");
+    return 1;
+  }
+  return 0;
+}
+
+
