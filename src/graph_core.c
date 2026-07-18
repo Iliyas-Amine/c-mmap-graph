@@ -75,7 +75,7 @@ void map_scheme(char *file){
     }
   }
 
-nodes[header->max_nodes - 1].data_id = UINT32_MAX;
+  nodes[header->max_nodes - 1].data_id = UINT32_MAX;
 
   EdgeBucket *buckets = (EdgeBucket *)(file + (header->bucket_start_page * PAGESIZE));
 
