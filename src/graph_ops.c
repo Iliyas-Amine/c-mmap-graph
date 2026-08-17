@@ -220,7 +220,7 @@ void find_edge(uint32_t *coords, GraphNode *nodes, EdgeBucket *buckets, uint32_t
       }
     }
     uint32_t next_id;
-    while (limit < -1){
+    while (limit == -2){
       next_id = buckets[bucket_id].edges[3].target_id;
       coords[0] = next_id;
       limit = traverse_edges(buckets[next_id].edges, 4);
@@ -258,7 +258,7 @@ void find_last_edge(uint32_t *coords, GraphNode *nodes, EdgeBucket *buckets, uin
       return;
     }
     uint32_t next_id;
-    while (edge < -1){
+    while (edge == -2){
       next_id = buckets[bucket_id].edges[3].target_id;
       coords[2] = bucket_id;
       coords[0] = next_id;
