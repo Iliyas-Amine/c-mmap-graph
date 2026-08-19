@@ -313,19 +313,19 @@ uint32_t node_dealloc(char *file, uint32_t node_id){
   else if (nodes[node_id].data_id >= (header->max_slot_m + header->max_slot_s)){
     out = slot_l_dealloc(header, slots_l, nodes[node_id].data_id);
     if (out == UINT32_MAX){
-      return UINT32_MAX;
+      return UINT32_MAX-1;
     }
   }
   else if (nodes[node_id].data_id >= header->max_slot_s){
     out = slot_m_dealloc(header, slots_m, nodes[node_id].data_id);
     if (out == UINT32_MAX){
-      return UINT32_MAX;
+      return UINT32_MAX-1;
     }
   }
   else {
     out = slot_s_dealloc(header, slots_s, nodes[node_id].data_id);
     if (out == UINT32_MAX){
-      return UINT32_MAX;
+      return UINT32_MAX-1;
     }
   }
 
@@ -337,7 +337,7 @@ uint32_t node_dealloc(char *file, uint32_t node_id){
   if (nodes[node_id].edges[7].rel_type == UINT16_MAX - 1){
     out = bucket_dealloc(header, buckets, nodes[node_id].edges[7].target_id);
     if (out == UINT32_MAX){
-      return UINT32_MAX;
+      return UINT32_MAX-2;
     }
   }
 

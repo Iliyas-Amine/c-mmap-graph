@@ -1,9 +1,8 @@
 #ifndef GRAPH_OPS_H
 #define GRAPH_OPS_H
 
-#include "globals.h"
+#include "common.h"
 #include "graph_core.h"
-#include <stdio.h>
 
 int set_node_data(char *file, uint32_t node_id, const char *text);
 uintptr_t get_node_data(char *file, uint32_t node_id);

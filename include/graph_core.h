@@ -1,9 +1,7 @@
 #ifndef GRAPH_CORE_H
 #define GRAPH_CORE_H
 
-#include "globals.h"
-#include <stdint.h>
-#include <string.h>
+#include "common.h"
 
 typedef struct {
   uint32_t target_id; // 4 bytes; Either node id or edge bucket id

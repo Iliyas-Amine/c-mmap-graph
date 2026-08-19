@@ -14,43 +14,42 @@ int set_node_data(char *file, uint32_t node_id, const char *text){
   int type;
   size_t len = strnlen(text, MAX_LEN);
   
-  if (len == 0){
-    printf("Warning: Attempt to assign empty string to data slot, attempt refused\n");
+  if (node_id >= header->max_nodes){
     return 1;
   }
+
+  if (len == 0){
+    return 2;
+  }
   else if (len >= sizeof(slots_l->data)){
-    printf("Error: String size above max capacity\n");
-    return 1;
+    return 2;
   }
   else if (len >= sizeof(slots_m->data)){
     slot_id = slot_l_alloc(header,slots_l);
     if (slot_id == UINT32_MAX){
-      printf("Error: No mode L Slots available, free resources and try again\n");
-      return 1;
+      return 3;
     }
     slot_id -= (header->max_slot_s + header->max_slot_m);
-    strncpy(slots_l[slot_id].data, text, sizeof(slots_l[slot_id].data));
+    snprintf(slots_l[slot_id].data, sizeof(slots_l[slot_id].data), "%s", text);
     slot_id += header->max_slot_s + header->max_slot_m;
     type = 2;
   }
   else if (len >= sizeof(slots_s->data)){
     slot_id = slot_m_alloc(header,slots_m);
     if (slot_id == UINT32_MAX){
-      printf("Error: No mode M Slots available, free resources and try again\n");
-      return 1;
+      return 4;
     }
     slot_id -= header->max_slot_s;
-    strncpy(slots_m[slot_id].data, text, sizeof(slots_m[slot_id].data));
+    snprintf(slots_m[slot_id].data, sizeof(slots_m[slot_id].data), "%s", text);
     slot_id += header->max_slot_s;
     type = 1;
   }
   else {
     slot_id = slot_s_alloc(header,slots_s);
     if (slot_id == UINT32_MAX){
-      printf("Error: No mode S Slots available, free resources and try again\n");
-      return 1;
+      return 5;
     }
-    strncpy(slots_s[slot_id].data, text, sizeof(slots_s[slot_id].data));
+    snprintf(slots_s[slot_id].data, sizeof(slots_s[slot_id].data), "%s", text);
     type = 0;
   }
   
@@ -58,7 +57,7 @@ int set_node_data(char *file, uint32_t node_id, const char *text){
     uint32_t out = 0;
     
     if (nodes[node_id].data_id >= (header->max_slot_l + header->max_slot_m + header->max_slot_s)){
-      printf("Warning: Node data_id pointing to non-existing slot, overwriting\n");
+      // Not used
     }
     else if (nodes[node_id].data_id >= (header->max_slot_m + header->max_slot_s)){
       out = slot_l_dealloc(header, slots_l, nodes[node_id].data_id);
@@ -82,13 +81,9 @@ int set_node_data(char *file, uint32_t node_id, const char *text){
           out = slot_s_dealloc(header, slots_s, slot_id);
           break;
         default:
-          printf("Internal Error: Type mismatch, something isn't right.");
-          return 1;
+          return 6;
       }
-      if (out == UINT32_MAX){
-        printf("Internal Error: How did we get here???");
-      }
-      return 1;
+      return 6;
     }
   }
   nodes[node_id].data_id = slot_id;
@@ -104,6 +99,10 @@ uintptr_t get_node_data(char *file, uint32_t node_id){
   SlotS *slots_s = (SlotS *)engine_pointers[3];
   SlotM *slots_m = (SlotM *)engine_pointers[4];
   SlotL *slots_l = (SlotL *)engine_pointers[5];
+
+  if (node_id >= header->max_nodes){
+    return UINTPTR_MAX;
+  }
 
   uint32_t slot_id = nodes[node_id].data_id;
   
@@ -144,7 +143,6 @@ int add_edge(char *file, uint32_t from_node, uint32_t to_node, uint16_t rel_type
   EdgeBucket *buckets = (EdgeBucket *)engine_pointers[2];
   
   if (from_node >= header->max_nodes || to_node >= header->max_nodes){
-    printf("Error: Node(s) out of bound\n");
     return 1;
   }
 
@@ -170,8 +168,7 @@ int add_edge(char *file, uint32_t from_node, uint32_t to_node, uint16_t rel_type
     else{
       uint32_t new_id = bucket_alloc(header, buckets);
       if (new_id == UINT32_MAX){
-        printf("Error: Couldn't allocate new bucket, free resources and try again\n");
-        return 1;
+        return 2;
       }
       buckets[new_id].edges[0].target_id = buckets[bucket_id].edges[3].target_id;
       buckets[new_id].edges[0].rel_type = buckets[bucket_id].edges[3].rel_type;
@@ -185,8 +182,7 @@ int add_edge(char *file, uint32_t from_node, uint32_t to_node, uint16_t rel_type
   else {
     uint32_t new_id = bucket_alloc(header, buckets);
     if (new_id == UINT32_MAX){
-      printf("Error: Couldn't allocate new bucket, free resources and try again\n");
-      return 1;
+      return 2;
     }
     buckets[new_id].edges[0].target_id = nodes[from_node].edges[7].target_id;
     buckets[new_id].edges[0].rel_type = nodes[from_node].edges[7].rel_type;
@@ -289,7 +285,6 @@ int remove_edge(char *file, uint32_t from_node, uint32_t to_node){
   EdgeBucket *buckets = (EdgeBucket *)engine_pointers[2];
   
   if (from_node >= header->max_nodes || to_node >= header->max_nodes){
-    printf("Error: Node(s) out of bound\n");
     return 1;
   }
 
@@ -300,11 +295,9 @@ int remove_edge(char *file, uint32_t from_node, uint32_t to_node){
   find_last_edge(last_coords, nodes, buckets, from_node);
 
   if (last_coords[1] == UINT32_MAX){
-    printf("Error: Node does not have any edges\n");
-    return 1;
+    return 0;
   }
   else if (target_coords[1] == UINT32_MAX){
-    printf("No edge between the nodes has been found\n");
     return 0;
   }
   
@@ -354,7 +347,7 @@ int remove_edge(char *file, uint32_t from_node, uint32_t to_node){
     }
     return 0;
   }
-  return 1; // Not supposed to get here anyways
+  return 2; // Not supposed to get here anyways
 }
 
 uint32_t count_neighbors(char *file, uint32_t node_id){
@@ -402,7 +395,6 @@ void get_neighbors(char *file, uint32_t *neighbors, uint32_t node_id){
   uintptr_t engine_pointers[6];
   load_graph(file, engine_pointers);
 
-  GraphHeader *header = (GraphHeader *)engine_pointers[0];
   GraphNode *nodes = (GraphNode *)engine_pointers[1];
   EdgeBucket *buckets = (EdgeBucket *)engine_pointers[2];
 

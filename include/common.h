@@ -7,4 +7,13 @@
 #define MAX_ROOTS 256
 #define MAX_LEN 1017 
 
+#include <stdint.h>
+#include <string.h>
+#include <stdio.h>
+#include <sys/stat.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <unistd.h>
+
 #endif
