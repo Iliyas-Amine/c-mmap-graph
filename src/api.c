@@ -1,4 +1,7 @@
-#include "api.h"
+#include "api/api.h"
+#include "file_mapper.h"
+#include "graph_core.h"
+#include "graph_ops.h"
 
 
 OpenResult openGraph(const char *filename){

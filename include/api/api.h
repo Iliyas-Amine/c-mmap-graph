@@ -1,9 +1,8 @@
 #ifndef API_H
 #define API_H
 
-#include "file_mapper.h"
-#include "graph_core.h"
-#include "graph_ops.h"
+#define API __attribute__((visibility("default")))
+
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -61,23 +60,23 @@ typedef struct {
 } NeighborCountResult;
 
 // IO Functions
-OpenResult openGraph(const char *filename); // Done
-Result     syncGraph(void* handle);         // Done 
-Result     closeGraph(void* handle);        // Done
+API OpenResult openGraph(const char *filename); // Done
+API Result     syncGraph(void* handle);         // Done 
+API Result     closeGraph(void* handle);        // Done
 
 // Node Functions
-NCreateResult createNode(void* handle);                                   // Done
-Result        killNode(void* handle, uint32_t node_id);                   // Done 
-NGetResult    getNodeData(void* handle, uint32_t node_id);                // Done 
-Result        setNodeData(void* handle, uint32_t node_id, char* content); // Done
+API NCreateResult createNode(void* handle);                                   // Done
+API Result        killNode(void* handle, uint32_t node_id);                   // Done 
+API NGetResult    getNodeData(void* handle, uint32_t node_id);                // Done 
+API Result        setNodeData(void* handle, uint32_t node_id, char* content); // Done
 
 // Edge Functions
-Result addEdge(void* handle, uint32_t from_node, uint32_t to_node, uint16_t rel_type);  // Done
-Result removeEdge(void* handle, uint32_t from_node, uint32_t to_node);                  // Done
-ECheckResult   checkEdge(void* handle, uint32_t from_node, uint32_t to_node);           // Done
+API Result addEdge(void* handle, uint32_t from_node, uint32_t to_node, uint16_t rel_type);  // Done
+API Result removeEdge(void* handle, uint32_t from_node, uint32_t to_node);                  // Done
+API ECheckResult   checkEdge(void* handle, uint32_t from_node, uint32_t to_node);           // Done
 
 // Neighbor Functions
-NeighborCountResult countNeighbors(void* handle, uint32_t node_id);       // Done
-Result getNeighbors(void* handle, uint32_t node_id, uint32_t *neighbors); // Done
+API NeighborCountResult countNeighbors(void* handle, uint32_t node_id);       // Done
+API Result getNeighbors(void* handle, uint32_t node_id, uint32_t *neighbors); // Done
 
 #endif
